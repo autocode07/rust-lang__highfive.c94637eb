@@ -1,0 +1,17 @@
+{
+    "groups": {
+        "core": ["@Mark-Simulacrum"],
+        "crates": [],
+        "doc": ["@steveklabnik", "@GuillaumeGomez"],
+        "rust-embedded/cortex-a": ["@andre-richter", "@raw-bin"],
+        "rust-embedded/cortex-m": ["@adamgreig", "@therealprof", "@jonas-schievink", "@thalesfragoso"],
+        "rust-embedded/cortex-r": ["@japaric"],
+        "rust-embedded/msp430": ["@cr1901"],
+        "rust-embedded/riscv": ["@almindor", "@Disasm"],
+        "rust-embedded/embedded-linux": ["@posborne", "@nastevens", "@ryankurte"],
+        "rust-embedded/hal": ["@ryankurte", "@therealprof", "@eldruin"],
+        "rust-embedded/infrastructure": ["@ryankurte", "@nastevens"],
+        "rust-embedded/resources": ["@adamgreig", "@andre-richter", "@jamesmunns", "@therealprof"],
+        "rust-embedded/tools": ["@Emilgardis", "@ryankurte", "@therealprof", "@adamgreig", "@reitermarkus", "@burrbull"]
+    }
+}
