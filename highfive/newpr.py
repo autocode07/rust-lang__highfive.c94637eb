@@ -41,7 +41,7 @@ class UnsupportedRepoError(IOError):
     pass
 
 
-class HighfiveHandler(object):
+class HighfiveHandler():
     def __init__(self, payload, config, config_dir=None):
         self.payload = payload
 
