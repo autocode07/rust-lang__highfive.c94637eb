@@ -152,18 +152,7 @@ class HighfiveHandler(object):
             if len(message) > 0:
                 self.post_comment(message, owner, repo, issue)
 
-    def is_collaborator(self, commenter, owner, repo):
-        """Returns True if `commenter` is a collaborator in the repo."""
-        try:
-            self.api_req(
-                "GET", user_collabo_url % (owner, repo, commenter), None
-            )
-            return True
-        except urllib.error.HTTPError as e:
-            if e.code == 404:
-                return False
-            else:
-                raise e
+    user_collabo_url = "https://api.github.com/repos/%s/%s/collaborators/%s"
 
     def post_warnings(self, diff, owner, repo, issue):
         warnings = []
