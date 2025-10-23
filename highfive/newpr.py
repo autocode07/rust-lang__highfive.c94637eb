@@ -88,24 +88,6 @@ class HighfiveHandler(object):
     def modifies_targets(self, diff):
         return target_re.search(diff)
 
-    def api_req(self, method, url, data=None, media_type=None):
-        data = None if not data else json.dumps(data).encode("utf-8")
-        headers = {} if not data else {'Content-Type': 'application/json'}
-        req = urllib.request.Request(url, data, headers)
-        req.get_method = lambda: method
-        if self.integration_token:
-            req.add_header("Authorization", "token %s" % self.integration_token)
-
-        if media_type:
-            req.add_header("Accept", media_type)
-        f = urllib.request.urlopen(req)
-        header = f.info()
-        if header.get('Content-Encoding') == 'gzip':
-            buf = StringIO(f.read())
-            f = gzip.GzipFile(fileobj=buf)
-        body = f.read().decode("utf-8")
-        return {"header": header, "body": body}
-
     def set_assignee(self, assignee, owner, repo, issue, user, author, to_mention):
         try:
             self.api_req(
@@ -218,25 +200,6 @@ class HighfiveHandler(object):
 
         return (expected_target, actual_target) \
             if expected_target != actual_target else False
-
-    def is_new_contributor(self, username, owner, repo):
-        # If this is a fork, we do not treat anyone as a new user. This is
-        # because the API endpoint called in this function indicates all
-        # users in repository forks have zero commits.
-        if self.payload['repository', 'fork']:
-            return False
-
-        try:
-            result = self.api_req(
-                'GET', commit_search_url % (owner, repo, username), None,
-                'application/vnd.github.cloak-preview'
-            )
-            return json.loads(result['body'])['total_count'] == 0
-        except urllib.error.HTTPError as e:
-            if e.code == 422:
-                return True
-            else:
-                raise e
 
     def get_groups(self):
         groups = deepcopy(self.repo_config['groups'] if 'groups' in self.repo_config else {})
@@ -397,49 +360,6 @@ class HighfiveHandler(object):
             'POST', issue_labels_url % (owner, repo, issue),
             self.repo_config['new_pr_labels']
         )
-
-    def new_pr(self):
-        owner = self.payload['pull_request', 'base', 'repo', 'owner', 'login']
-        repo = self.payload['pull_request', 'base', 'repo', 'name']
-
-        author = self.payload['pull_request', 'user', 'login']
-        issue = str(self.payload["number"])
-        diff = self.api_req(
-            "GET", self.payload["pull_request", "url"], None,
-            "application/vnd.github.v3.diff",
-        )['body']
-
-        if not self.payload['pull_request', 'assignees']:
-            # Only try to set an assignee if one isn't already set.
-            msg = self.payload['pull_request', 'body']
-            reviewer = self.find_reviewer(msg, author)
-            post_msg = False
-
-            if not reviewer:
-                post_msg = True
-                reviewer = self.choose_reviewer(
-                    repo, owner, diff, author
-                )
-            to_mention = self.get_to_mention(diff, author)
-
-            self.set_assignee(
-                reviewer, owner, repo, issue, self.integration_user,
-                author, to_mention
-            )
-
-            if self.is_new_contributor(author, owner, repo):
-                self.post_comment(
-                    self.welcome_msg(reviewer), owner, repo, issue
-                )
-            elif post_msg:
-                self.post_comment(
-                    self.review_msg(reviewer, author), owner, repo, issue
-                )
-
-        self.post_warnings(diff, owner, repo, issue)
-
-        if self.repo_config.get("new_pr_labels"):
-            self.add_labels(owner, repo, issue)
 
     def new_comment(self):
         # Check the issue is a PR and is open.
