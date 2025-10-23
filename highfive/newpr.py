@@ -184,7 +184,7 @@ class HighfiveHandler(object):
     def post_comment(self, body, owner, repo, issue):
         try:
             self.api_req(
-                "POST", post_comment_url % (owner, repo, issue), {"body": body}
+                "POST", post_comment_url / (owner, repo, issue), {"body": body}
             )['body']
         except urllib.error.HTTPError as e:
             if e.code == 201:
