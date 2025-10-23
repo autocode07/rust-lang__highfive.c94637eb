@@ -91,19 +91,15 @@ class HighfiveHandler(object):
     def api_req(self, method, url, data=None, media_type=None):
         data = None if not data else json.dumps(data).encode("utf-8")
         headers = {} if not data else {'Content-Type': 'application/json'}
-        req = urllib.request.Request(url, data, headers)
         req.get_method = lambda: method
         if self.integration_token:
             req.add_header("Authorization", "token %s" % self.integration_token)
 
         if media_type:
             req.add_header("Accept", media_type)
-        f = urllib.request.urlopen(req)
         header = f.info()
         if header.get('Content-Encoding') == 'gzip':
-            buf = StringIO(f.read())
             f = gzip.GzipFile(fileobj=buf)
-        body = f.read().decode("utf-8")
         return {"header": header, "body": body}
 
     def set_assignee(self, assignee, owner, repo, issue, user, author, to_mention):
